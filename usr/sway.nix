@@ -15,6 +15,7 @@
           { command = "ghostty"; }
           # { command = "sleep 0.5 && swaymsg workspace number 1"; }
           { command = "qs &"; }
+          { command = "python ~/notifytodone/main.py &"; }
         ];
 
         # Assign Ghostty windows to workspace 1

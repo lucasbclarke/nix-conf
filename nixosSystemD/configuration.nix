@@ -186,7 +186,7 @@ in
   users.users.lucas = {
     isNormalUser = true;
     description = "lucas";
-    extraGroups = [ "networkmanager" "wheel" "docker" "kvm" "libvirtd" "tty" "dialout" ];
+    extraGroups = [ "networkmanager" "wheel" "docker" "kvm" "libvirtd" "tty" "dialout" "input" ];
     shell = pkgs.zsh;
   };
 
@@ -259,12 +259,13 @@ in
      uv delta zip nodejs_26 wakeonlan rustdesk-flutter
      dig kdePackages.gwenview wev qemu wshowkeys ghostty inputs.devenv.packages.${pkgs.system}.devenv
      yazi cifs-utils kdePackages.qtdeclarative onlyoffice-desktopeditors
-     bluetui pulsemixer onlyoffice-desktopeditors go
+     bluetui pulsemixer onlyoffice-desktopeditors go maven anki
      (python314.withPackages (ps: with ps; [
         notify2
         pynvim
         todoist-api-python
         schedule
+        evdev
      ]))
      (import ./git-repos.nix {inherit pkgs;})
      (import ./sud.nix {inherit pkgs;})

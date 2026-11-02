@@ -485,5 +485,6 @@
   };
 
   programs.obsidian.enable = true;
+  programs.obsidian.package = pkgs.obsidian.override { electron = pkgs.electron_44; };
   xdg.configFile."quickshell/shell.qml".source = ./quickshell/shell.qml;
 }
