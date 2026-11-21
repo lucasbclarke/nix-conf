@@ -488,6 +488,12 @@
      };
    }
 
+   {
+     mode = "n";
+     key = "<leader>o";
+     action = "<cmd>Obsidian<CR>";
+     options.desc = "Open obsidian menu";
+   }
   ];
  };
 }

@@ -40,7 +40,7 @@
           "${modifier}+p" = "exec powersupply";
           "${modifier}+Shift+p" = "exec poweroff";
           "${modifier}+Shift+r" = "exec reboot";
-          "${modifier}+Shift+s" = "exec grim -g \"$(slurp)\"";
+          "${modifier}+Shift+s" = "exec slurp | grim -g - -l 0 - | wl-copy --type image/png";
 
           # Focus movement (hjkl)
           "${modifier}+h" = "focus left";

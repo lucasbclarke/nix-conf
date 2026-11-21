@@ -37,6 +37,8 @@ in
 
   nixpkgs.config.allowUnsupportedSystem = true;
 
+  nixpkgs.config.problems.handlers."gtk+".broken = "warn";
+
   nix.extraOptions = ''
     experimental-features = nix-command flakes 
   '';
@@ -124,7 +126,6 @@ in
   };
 
   security.polkit.enable = true;
-
 
   services.xserver.xkb = {
     layout = "au";
@@ -240,7 +241,7 @@ in
   ];
 
   environment.systemPackages = with pkgs; [
-     sqlite tealdeer fzf xdotool brave xfce4-exo xfce4-settings
+     sqlite tealdeer fzf brave xfce4-exo xfce4-settings
      unzip arduino-cli arduino-ide discord gcc cloudflare-warp fastfetch dmenu
      pavucontrol vlc usbutils udiskie udisks samba sway wayland-scanner
      libGL libGLU powersupply lunar-client file-roller jq pulseaudio
@@ -257,9 +258,9 @@ in
      lsof kiwix libnotify gimp firefox virtualbox wlr-randr 
      tailscale efibootmgr appimage-run lmstudio nil vial todoist blender
      uv delta zip nodejs_26 wakeonlan rustdesk-flutter
-     dig kdePackages.gwenview wev qemu wshowkeys ghostty inputs.devenv.packages.${pkgs.system}.devenv
+     dig kdePackages.gwenview wev qemu wshowkeys ghostty inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv
      yazi cifs-utils kdePackages.qtdeclarative onlyoffice-desktopeditors
-     bluetui pulsemixer onlyoffice-desktopeditors go maven anki
+     bluetui pulsemixer go maven anki zsh-completions
      (python314.withPackages (ps: with ps; [
         notify2
         pynvim
@@ -267,6 +268,15 @@ in
         schedule
         evdev
      ]))
+     (prismlauncher.override {
+        jdks = [
+          jdk21          # or temurin-bin / zulu for most versions
+          jdk17
+          jdk8           # only if you need very old versions
+          # graalvmPackages.graalvm-ce  # optional for a bit more performance
+        ];
+        # gamemodeSupport = true;  # already default on Linux
+     })
      (import ./git-repos.nix {inherit pkgs;})
      (import ./sud.nix {inherit pkgs;})
   ];
@@ -414,6 +424,23 @@ in
     user = "lucas";
     dataDir = "/home/lucas/.local/state/syncthing/";
     configDir = "/home/lucas/.config/syncthing";
+
+    # Keep folder/device management declarative; don't remove anything added
+    # via the web UI that isn't listed here.
+    overrideDevices = false;
+    overrideFolders = false;
+
+    settings = {
+      devices.android-phone = {
+        id = "BVK3OXE-FM4EIFK-YGOMTMH-A26Y3WI-ZOQO64V-SOEU7MZ-5AA6IJJ-RW22EQD";
+      };
+      folders.notes = {
+        id = "rntyx-gcqsv"; # keep the existing folder ID so peers stay in sync
+        label = "obsidian";
+        path = "~/notes";
+        devices = [ "android-phone" ];
+      };
+    };
   };
   
     

@@ -68,7 +68,7 @@ let
 	# with the file below, so replace it with nixvim's queries plus ours.
 	treesitter.nixvimInjections = false;
 	treesitter.settings = {
-	  ensure_installed = [ "dap_repl" ];
+	  ensure_installed = [ "dap_repl" "markdown" "markdown_inline" ];
 	};
 	treesitter.luaConfig.pre = ''
 	  require('nvim-dap-repl-highlights').setup()

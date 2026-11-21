@@ -9,7 +9,7 @@ printer-settings
 nm-connection-editor
 file-roller
 vlc
-lunarclient
+prismlauncher
 steam
 kiwix
 gimp
@@ -47,14 +47,11 @@ case "$selection" in
     "vlc")
         exec vlc
         ;;
-    "lunarclient")
-        exec lunarclient
+    "prismlauncher")
+        exec nvidia-offload prismlauncher
         ;;
     "steam")
         exec steam
-        ;;
-    "winboat")
-        exec winboat
         ;;
     "kiwix")
         exec kiwix-desktop

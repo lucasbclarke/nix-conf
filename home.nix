@@ -13,6 +13,7 @@
     ./usr/nvim/cmp.nix
     ./usr/nvim/extraConfig.nix
     ./usr/nvim/lsp.nix
+    ./usr/nvim/obsidian.nix
     inputs.nixvim.homeModules.nixvim
   ];
 
