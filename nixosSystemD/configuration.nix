@@ -1,15 +1,4 @@
 { config, pkgs, lib, inputs, ... }:
-let
-  swayConfig = pkgs.writeText "greetd-sway-config" ''
-    # `-l` activates layer-shell mode. Notice that `swaymsg exit` will run after gtkgreet.
-    exec "${pkgs.greetd.gtkgreet}/bin/gtkgreet -l ; swaymsg exit"
-    bindsym Mod4+shift+e exec swaynag \
-      -t warning \
-      -m 'What do you want to do?' \
-      -b 'Poweroff' 'systemctl poweroff' \
-      -b 'Reboot' 'systemctl reboot'
-  '';
-in
 {
   services.greetd = {
     enable = true;
@@ -20,6 +9,7 @@ in
       };
     };
   };
+
   systemd.services.greetd = {
     after = [ "systemd-user-sessions.service" ];
     before = [ "graphical-session.target" ];
@@ -28,6 +18,24 @@ in
 
   environment.etc."greetd/environments".text = ''
     sway
+  '';
+
+  environment.etc."/home/lucas/.config/khal/config".text = ''
+    [calendars]
+    
+    [[private]]
+    path = /home/lucas/.local/share/khal/calendars/private
+    type = calendar
+    
+    [locale]
+    timeformat = %H:%M
+    dateformat = %d/%m/%Y
+    longdateformat = %d/%m/%Y
+    datetimeformat = %d/%m/%Y %H:%M
+    longdatetimeformat = %d/%m/%Y %H:%M
+    
+    [default]
+    default_calendar = private
   '';
 
   environment.variables = {
@@ -99,6 +107,12 @@ in
 
   networking.hostName = "nixosSystemD";
   networking.networkmanager.enable = true;
+  networking.networkmanager.dns = "none";
+  networking.nameservers = [
+    "192.168.0.1"
+    "2001:8002:e21:f001::f5ff"
+    "2001:8002:e22:f001::f5ff"
+  ];
   programs.nm-applet.enable = true;
 
   networking.firewall = {
@@ -254,13 +268,13 @@ in
      brasero networkmanagerapplet ripgrep inetutils sops ghostscript
      pciutils btop swaylock swayidle wl-clipboard grim slurp (wf-recorder.override { ffmpeg_8 = ffmpeg_8; })
      brightnessctl playerctl swaynotificationcenter quickshell mdhtml
-     typescript-language-server jdt-language-server openjdk dotool opencode
+     typescript-language-server jdt-language-server openjdk dotool
      lsof kiwix libnotify gimp firefox virtualbox wlr-randr 
      tailscale efibootmgr appimage-run lmstudio nil vial todoist blender
      uv delta zip nodejs_26 wakeonlan rustdesk-flutter
      dig kdePackages.gwenview wev qemu wshowkeys ghostty inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv
      yazi cifs-utils kdePackages.qtdeclarative onlyoffice-desktopeditors
-     bluetui pulsemixer go maven anki zsh-completions
+     bluetui pulsemixer go maven anki zsh-completions khal goose-cli
      (python314.withPackages (ps: with ps; [
         notify2
         pynvim
@@ -328,6 +342,7 @@ in
 
   services.thermald.enable = true;
 
+  services.power-profiles-daemon.enable = false;   
   services.tlp = {
     enable = true;
     settings = {
@@ -350,40 +365,6 @@ in
   };
 
   programs.ssh.enableAskPassword = false;
-
-  # Remove Steam's broken bundled libaudio.so that segfaults with PipeWire/PulseAudio.
-  # Steam may restore this file on update; if so, remove it again or run:
-  #   rm ~/.local/share/Steam/ubuntu12_32/libaudio.so
-  systemd.tmpfiles.rules = [
-    "r /home/lucas/.local/share/Steam/ubuntu12_32/libaudio.so"
-  ];
-
-  programs.steam = {
-    enable = true;
-    remotePlay.openFirewall = true;
-    dedicatedServer.openFirewall = true;
-    extraPackages = with pkgs; [
-      libgcc
-      glib
-      pipewire
-      libpulseaudio
-      libX11
-      libXext
-      libXfixes
-      libXrandr
-      libXrender
-      libXtst
-      libXcursor
-      libXi
-      libXinerama
-      libXScrnSaver
-      fontconfig
-      freetype
-      pango
-      cairo
-      gtk3
-    ];
-  };
 
   programs.gamemode.enable = true;
   
@@ -457,15 +438,15 @@ in
 
   boot.supportedFilesystems = [ "cifs" ];
 
+
   fileSystems."/mnt/fileshare" = {
-    device = "//dwelling.tplinkdns.com/g";
+    device = "//192.168.0.1/g";
     fsType = "cifs";
     options = let
-      automount_opts = "x-systemd.automount,noauto,x-systemd.idle-timeout=60,x-systemd.device-timeout=5s";
+      automount_opts = "x-systemd.automount,noauto,x-systemd.idle-timeout=60,x-systemd.device-timeout=5s,x-systemd.mount-timeout=10s";
     in [
-      "${automount_opts},credentials=/etc/nixos/smb-secrets,uid=1000,gid=100,vers=1.0"
+      "${automount_opts},credentials=/etc/nixos/smb-secrets,uid=1000,gid=100,vers=1.0,nounix,noserverino"
     ];
-
   };
 
 }

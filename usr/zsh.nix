@@ -39,14 +39,16 @@
       zle -N zle-line-finish
       zle -N zle-keymap-select
 
-      bindkey "^P" up-line-or-search
-      bindkey "^N" down-line-or-search
+      autoload -U history-search-end
+      zle -N history-beginning-search-backward-end history-search-end
+      zle -N history-beginning-search-forward-end history-search-end
+      bindkey '^P' history-beginning-search-backward-end
+      bindkey '^N' history-beginning-search-forward-end
 
       export SWAYSOCK=$(ls /run/user/1000/sway-ipc.*.sock | head -n1)
       export PATH="$HOME/.cargo/bin:$PATH"
   
       eval "$(devenv hook zsh -- --quiet)"
-
       '';
 
   };

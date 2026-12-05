@@ -8,6 +8,7 @@
     ./usr/yazi.nix
     ./usr/deven.nix
     ./usr/ai.nix
+    ./usr/kanshi.nix
     ./usr/nvim/nvim.nix
     ./usr/nvim/keymaps.nix
     ./usr/nvim/cmp.nix
@@ -486,6 +487,26 @@
   };
 
   programs.obsidian.enable = true;
-  programs.obsidian.package = pkgs.obsidian.override { electron = pkgs.electron_44; };
+  #programs.obsidian.package = pkgs.obsidian.override { electron = pkgs.electron_44; };
   xdg.configFile."quickshell/shell.qml".source = ./quickshell/shell.qml;
+
+  
+  xdg.configFile."khal/config".text = ''
+    [calendars]
+    
+    [[private]]
+    path = /home/lucas/.local/share/khal/calendars/private
+    type = calendar
+    
+    [locale]
+    timeformat = %H:%M
+    dateformat = %d/%m/%Y
+    longdateformat = %d/%m/%Y
+    datetimeformat = %d/%m/%Y %H:%M
+    longdatetimeformat = %d/%m/%Y %H:%M
+    
+    [default]
+    default_calendar = private
+  '';
+  
 }

@@ -10,7 +10,6 @@ nm-connection-editor
 file-roller
 vlc
 prismlauncher
-steam
 kiwix
 gimp
 firefox
@@ -49,9 +48,6 @@ case "$selection" in
         ;;
     "prismlauncher")
         exec nvidia-offload prismlauncher
-        ;;
-    "steam")
-        exec steam
         ;;
     "kiwix")
         exec kiwix-desktop

@@ -3,6 +3,7 @@
 {
   wayland.windowManager.sway = {
     enable = true;
+    checkConfig = false;   # ← add this
     wrapperFeatures.gtk = true; # Fixes common issues with GTK 3 apps
       config = rec {
         modifier = "Mod4";
@@ -11,7 +12,6 @@
 
         # Startup commands (including previous exec_always and exec)
         startup = [
-          { command = "~/nix-conf/sway/setup-displays.sh"; always = true; }
           { command = "ghostty"; }
           # { command = "sleep 0.5 && swaymsg workspace number 1"; }
           { command = "qs &"; }
@@ -40,7 +40,7 @@
           "${modifier}+p" = "exec powersupply";
           "${modifier}+Shift+p" = "exec poweroff";
           "${modifier}+Shift+r" = "exec reboot";
-          "${modifier}+Shift+s" = "exec slurp | grim -g - -l 0 - | wl-copy --type image/png";
+          "${modifier}+Shift+s" = "exec ${../sway/screenshot.sh}";
 
           # Focus movement (hjkl)
           "${modifier}+h" = "focus left";
@@ -210,6 +210,10 @@
           tap_button_map lrm
           click_method button_areas
         }
+      '';
+
+      extraSessionCommands = ''
+        export WLR_RENDERER=vulkan
       '';
   };
 }
