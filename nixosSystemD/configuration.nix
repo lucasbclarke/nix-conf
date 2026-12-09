@@ -277,7 +277,7 @@
      uv delta zip nodejs_26 wakeonlan rustdesk-flutter
      dig kdePackages.gwenview wev qemu wshowkeys ghostty inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv
      yazi cifs-utils kdePackages.qtdeclarative onlyoffice-desktopeditors
-     bluetui pulsemixer go maven anki zsh-completions khal goose-cli
+     bluetui pulsemixer go maven anki zsh-completions khal goose-cli veloren
      (python314.withPackages (ps: with ps; [
         notify2
         pynvim

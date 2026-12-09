@@ -14,7 +14,8 @@ kiwix
 gimp
 firefox
 lmstudio
-rustdesk"
+rustdesk
+veloren"
 
 # Show menu and get selection
 selection=$(echo "$apps" | wofi --show dmenu --prompt "Launch:")
@@ -63,5 +64,8 @@ case "$selection" in
         ;;
     "rustdesk")
         exec rustdesk
+        ;;
+    "veloren")
+        exec veloren-voxygen
         ;;
 esac
