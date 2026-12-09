@@ -58,6 +58,7 @@
 
   hardware.graphics = {
     enable = true;
+    enable32Bit = true;
     extraPackages = with pkgs; [
       libva-vdpau-driver
       nvidia-vaapi-driver
@@ -146,11 +147,13 @@
     variant = "";
   };
 
-  services.xserver.videoDrivers = [ "modesetting" "nvidia" ];
+  services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia = {
     modesetting.enable = true;
-    powerManagement.finegrained = false;
+    powerManagement.enable = true;
+    powerManagement.finegrained = true;  # helps with runtime power management
+    nvidiaSettings = true;
     open = false;
 
     package = config.boot.kernelPackages.nvidiaPackages.stable;
@@ -374,7 +377,7 @@
     extraUpFlags = [ "--accept-routes=false" ];
   };
   
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
   services.udev = {
   
     packages = with pkgs; [

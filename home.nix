@@ -20,7 +20,7 @@
 
   home.username = "lucas";
   home.homeDirectory = "/home/lucas";
-  home.stateVersion = "26.05"; 
+  home.stateVersion = "26.11"; 
 
   home.sessionVariables = {
     EDITOR = "nvim";

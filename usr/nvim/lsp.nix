@@ -11,6 +11,14 @@
       servers.clangd = {
         enable = true;
         package = pkgs.clang-tools;
+
+        config = {
+          cmd = [
+            "clangd"
+              "--background-index"
+              "--query-driver=/nix/store/690gdmlf4n08zg7glbwz8f1kzssamph8-androidsdk/libexec/android-sdk/ndk-bundle/toolchains/llvm/prebuilt/linux-x86_64/bin/*clang*"
+          ];
+        };
       };
       servers.pyright = {
         enable = true;
