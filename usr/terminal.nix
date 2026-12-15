@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ...}:
+{ pkgs, ...}:
 
 {
   programs.tmux = {
@@ -37,11 +37,9 @@
 
         background = 191724;
 
-        # Remove the gap under the tmux status bar
         window-padding-x = 0;
         window-padding-y = 0;
         window-padding-balance = true;
-        #window-padding-color = "extend";
         window-step-resize = true;
 
         keybind = [

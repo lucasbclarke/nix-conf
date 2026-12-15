@@ -1,4 +1,4 @@
-{ config, pkgs, lib, inputs, ... }:
+{ config, pkgs, inputs, ... }:
 
 let
     timeTrackerPlugins = import ./time-tracker.nix { inherit pkgs; };
@@ -23,9 +23,6 @@ let
   home.packages = [ pkgs.sqlite pkgs.tree-sitter pkgs.lua53Packages.tree-sitter-cli pkgs.harper ];
 
   xdg.configFile = {
-    # Nixvim's injections (lua/vim) followed by our tmux injection. Queries from
-    # every runtimepath entry are merged by Neovim, so nvim-treesitter's nix
-    # injections keep working alongside this one.
     "nvim/queries/nix/injections.scm".text = ''
       ${builtins.readFile "${inputs.nixvim}/plugins/by-name/treesitter/injections.scm"}
       ${builtins.readFile ./queries/nix/tmux-injection.scm}
@@ -64,8 +61,6 @@ let
 	treesitter.enable = true;
 	treesitter.nixGrammars = true;
 	treesitter.grammarPackages = config.programs.nixvim.plugins.treesitter.package.allGrammars ++ [ treeSitterTmux ];
-	# Nixvim's own injections.scm only knows lua and vim, and it would collide
-	# with the file below, so replace it with nixvim's queries plus ours.
 	treesitter.nixvimInjections = false;
 	treesitter.settings = {
 	  ensure_installed = [ "dap_repl" "markdown" "markdown_inline" ];
@@ -73,8 +68,6 @@ let
 	treesitter.luaConfig.pre = ''
 	  require('nvim-dap-repl-highlights').setup()
 	'';
-	# nvim-treesitter (0.10 rewrite) no longer registers the FileType autocmd
-	# that starts the highlighter, so nothing was attaching tree-sitter at all.
 	treesitter.luaConfig.post = ''
 	  local group = vim.api.nvim_create_augroup("user_treesitter_start", { clear = true })
 	  vim.api.nvim_create_autocmd("FileType", {

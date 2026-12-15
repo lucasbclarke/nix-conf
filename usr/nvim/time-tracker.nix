@@ -10,7 +10,6 @@ let
       rev = "a8466c830a89794c2eafa41b41dd11fdf4a0d7ca";
       sha256 = "sha256-MLSB9i0H3H0bU6cbJOtl+eh34aMrAsdCgpoMB/yg41E=";
     };
-    # The upstream repo includes spec files that fail the require check in nixpkgs.
     doCheck = false;
     meta.homepage = "https://github.com/3rd/sqlite.nvim";
   };

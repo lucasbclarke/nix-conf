@@ -11,7 +11,6 @@
             status = "enable";
             mode = "1920x1080@144Hz";
             position = "0,0";
-            # optional: scale = 1.0;
           }
         ];
       }

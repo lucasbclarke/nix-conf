@@ -1,33 +1,28 @@
-{ config, lib, pkgs, ... }:
+{ ... }:
 
 {
   wayland.windowManager.sway = {
     enable = true;
-    checkConfig = false;   # ← add this
-    wrapperFeatures.gtk = true; # Fixes common issues with GTK 3 apps
+    checkConfig = false;
+    wrapperFeatures.gtk = true;
       config = rec {
         modifier = "Mod4";
         terminal = "ghostty";
         menu = "${../sway/launcher.sh}";
 
-        # Startup commands (including previous exec_always and exec)
         startup = [
           { command = "ghostty"; }
-          # { command = "sleep 0.5 && swaymsg workspace number 1"; }
           { command = "qs &"; }
           { command = "python ~/notifytodone/main.py &"; }
         ];
 
-        # Assign Ghostty windows to workspace 1
         assigns = {
           "1" = [ { app_id = "ghostty"; } ];
           "3" = [ { app_id = "blender"; } ];
           "4" = [ { app_id = "md.Obsidian"; } ];
         };
 
-        # Workspaces and window management keybindings
         keybindings = {
-          # Apps and system
           "${modifier}+Return" = "exec ${terminal}";
           "${modifier}+Shift+q" = "kill";
           "${modifier}+d" = "exec ${menu}";
@@ -42,19 +37,16 @@
           "${modifier}+Shift+r" = "exec reboot";
           "${modifier}+Shift+s" = "exec ${../sway/screenshot.sh}";
 
-          # Focus movement (hjkl)
           "${modifier}+h" = "focus left";
           "${modifier}+j" = "focus down";
           "${modifier}+k" = "focus up";
           "${modifier}+l" = "focus right";
 
-          # Move containers
           "${modifier}+Shift+h" = "move left";
           "${modifier}+Shift+j" = "move down";
           "${modifier}+Shift+k" = "move up";
           "${modifier}+Shift+l" = "move right";
 
-          # Workspaces
           "${modifier}+1" = "workspace number 1";
           "${modifier}+2" = "workspace number 2";
           "${modifier}+3" = "workspace number 3";
@@ -77,7 +69,6 @@
           "${modifier}+KP_9" = "workspace number 9";
           "${modifier}+KP_0" = "workspace number 10";
 
-          # Move container to workspaces
           "${modifier}+Shift+1" = "move container to workspace number 1";
           "${modifier}+Shift+2" = "move container to workspace number 2";
           "${modifier}+Shift+3" = "move container to workspace number 3";
@@ -100,7 +91,6 @@
           "${modifier}+Shift+KP_9" = "move container to workspace number 9";
           "${modifier}+Shift+KP_0" = "move container to workspace number 10";
 
-          # Layout and modes
           "${modifier}+g" = "splith";
           "${modifier}+v" = "splitv";
           "${modifier}+s" = "layout stacking";
@@ -125,16 +115,13 @@
           };
         };
 
-        # General fonts for sway
         fonts = {
           names = [ "JetBrainsMono Medium" ];
           size = 11.0;
         };
 
-        # Bar configuration
         bars = [ ];
 
-        # Outputs
         output = {
           "Virtual-1" = {
             mode = "1440x900";
@@ -150,7 +137,6 @@
           };
         };
 
-        # Client colors (approximate mapping from your scheme)
         colors = {
           focused = {
             border = "#ebbcba";
@@ -182,7 +168,6 @@
           };
         };
       };
-      # Extra lines for settings not directly mapped by HM options
       extraConfig = ''
         input type:keyboard xkb_numlock enable
 

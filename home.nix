@@ -1,4 +1,4 @@
-{ config, pkgs, lib, inputs, osConfig, ... }:
+{ pkgs, inputs, ... }:
 
 {
   imports = [
@@ -38,7 +38,6 @@
         key_forward = "Ctrl-n";
         key_backward = "Ctrl-p";
         key_exit = "Ctrl-x";
-        # Dark theme configuration
         width = 600;
         height = 400;
         location = "center";
@@ -51,7 +50,6 @@
         allow_images = true;
         image_size = 40;
         gtk_dark = true;
-        # Use a dark color scheme
         background_color = "#191724";
         text_color = "#e0def4";
         selected_color = "#ebbcba";
@@ -487,10 +485,8 @@
   };
 
   programs.obsidian.enable = true;
-  #programs.obsidian.package = pkgs.obsidian.override { electron = pkgs.electron_44; };
   xdg.configFile."quickshell/shell.qml".source = ./quickshell/shell.qml;
 
-  
   xdg.configFile."khal/config".text = ''
     [calendars]
     

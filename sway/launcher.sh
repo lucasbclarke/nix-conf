@@ -15,7 +15,8 @@ gimp
 firefox
 lmstudio
 rustdesk
-veloren"
+veloren
+thunderbird"
 
 # Show menu and get selection
 selection=$(echo "$apps" | wofi --show dmenu --prompt "Launch:")
@@ -67,5 +68,8 @@ case "$selection" in
         ;;
     "veloren")
         exec veloren-voxygen
+        ;;
+    "thunderbird")
+        exec thunderbird 
         ;;
 esac

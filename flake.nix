@@ -30,22 +30,21 @@
   let
     lib = nixpkgs.lib;
     system = "x86_64-linux";
-    pkgs = nixpkgs.legacyPackages.${system};
   in {
       nixosConfigurations.nixosSystemD = lib.nixosSystem {
         inherit system;
         modules = [
-          ./nixosSystemD/configuration.nix
-            sops-nix.nixosModules.sops
-            home-manager.nixosModules.home-manager
-            {
-             home-manager = {
-                  useGlobalPkgs = true;
-                  useUserPackages = true;
-                  extraSpecialArgs = { inherit inputs; };
-                  users.lucas = import ./home.nix;
-              };
-            }
+          ./configuration.nix
+          sops-nix.nixosModules.sops
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              extraSpecialArgs = { inherit inputs; };
+              users.lucas = import ./home.nix;
+            };
+          }
         ];
         specialArgs = { inherit inputs; };
       };

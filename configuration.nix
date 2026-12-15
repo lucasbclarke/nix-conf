@@ -5,7 +5,7 @@
     settings = {
       default_session = {
         command = "${pkgs.tuigreet}/bin/tuigreet --remember --time --cmd 'sway --unsupported-gpu'";
-        user = "lucas";
+        user = "greeter";
       };
     };
   };
@@ -47,9 +47,7 @@
 
   nixpkgs.config.problems.handlers."gtk+".broken = "warn";
 
-  nix.extraOptions = ''
-    experimental-features = nix-command flakes 
-  '';
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   imports =
     [ 
@@ -76,21 +74,21 @@
   sops.secrets."fileshare/password" = {};
 
   boot.loader = {
-      efi.canTouchEfiVariables = true;
-      grub.enable = lib.mkForce false;
+    efi.canTouchEfiVariables = true;
+    grub.enable = lib.mkForce false;
 
-      systemd-boot = {
-          enable = lib.mkForce true;
-          configurationLimit = 1;
-          graceful = true;              
-          extraInstallCommands = ''
-            echo 'auto-entries 0' >> /boot/loader/loader.conf
-            ${pkgs.gnused}/bin/sed -i 's/^title NixOS$/title   "Nixos  "/' /boot/loader/entries/nixos-*.conf
-          '';
-      };
+    systemd-boot = {
+        enable = lib.mkForce true;
+        configurationLimit = 1;
+        graceful = true;              
+        extraInstallCommands = ''
+          echo 'auto-entries 0' >> /boot/loader/loader.conf
+          ${pkgs.gnused}/bin/sed -i 's/^title NixOS$/title   "Nixos  "/' /boot/loader/entries/nixos-*.conf
+        '';
+    };
   };
 
-  system.nixos.label = "NixosSway";
+  system.nixos.label = "";
 
   # Kernel parameters for quiet boot
   boot.kernelParams = [
@@ -106,7 +104,7 @@
 
   time.hardwareClockInLocalTime = true;
 
-  networking.hostName = "nixosSystemD";
+  networking.hostName = "nixos";
   networking.networkmanager.enable = true;
   networking.networkmanager.dns = "none";
   networking.nameservers = [
@@ -152,7 +150,7 @@
   hardware.nvidia = {
     modesetting.enable = true;
     powerManagement.enable = true;
-    powerManagement.finegrained = true;  # helps with runtime power management
+    powerManagement.finegrained = true;
     nvidiaSettings = true;
     open = false;
 
@@ -169,6 +167,11 @@
     };
 
   };
+
+  boot.blacklistedKernelModules = lib.mkForce [ "nouveau" ];
+  boot.extraModprobeConfig = ''
+    blacklist nouveau
+  '';
 
   services.printing.enable = true;
   programs.system-config-printer.enable = true;
@@ -208,42 +211,41 @@
     shell = pkgs.zsh;
   };
 
-  programs = {
-    nix-ld = {
-      enable = true;
-      libraries = with pkgs; [
-        glib
-        zlib
-        gtk3
-        libX11
-        libXext
-        libXcursor
-        libXrandr
-        libXi
-        libXinerama
-        libXScrnSaver
-        libXtst
-        fontconfig
-        freetype
-        libgcc
-        pipewire
-        libpulseaudio
-      ];
-    };
-    zsh.enable = true;
-    git.enable = true;
-    thunar = {
-      enable = true;
-      plugins = [
-        pkgs.thunar-archive-plugin
-        pkgs.thunar-volman
-        pkgs.thunar-vcs-plugin
-      ];
-    };
-    xfconf.enable = true;
-    thunderbird.enable = true;
-    wshowkeys.enable = true;
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      glib
+      zlib
+      gtk3
+      libX11
+      libXext
+      libXcursor
+      libXrandr
+      libXi
+      libXinerama
+      libXScrnSaver
+      libXtst
+      fontconfig
+      freetype
+      libgcc
+      pipewire
+      libpulseaudio
+    ];
   };
+
+  programs.zsh.enable = true;
+  programs.git.enable = true;
+  programs.thunar = {
+    enable = true;
+    plugins = [
+      pkgs.thunar-archive-plugin
+      pkgs.thunar-volman
+      pkgs.thunar-vcs-plugin
+    ];
+  };
+  programs.xfconf.enable = true;
+  programs.thunderbird.enable = true;
+  programs.wshowkeys.enable = true;
 
   systemd.services.sway = {
     description = "Sway Wayland Compositor";
@@ -278,6 +280,7 @@
      dig kdePackages.gwenview wev qemu wshowkeys ghostty inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv
      yazi cifs-utils kdePackages.qtdeclarative onlyoffice-desktopeditors
      bluetui pulsemixer go maven anki zsh-completions khal goose-cli veloren
+     cmake
      (python314.withPackages (ps: with ps; [
         notify2
         pynvim
@@ -287,15 +290,12 @@
      ]))
      (prismlauncher.override {
         jdks = [
-          jdk21          # or temurin-bin / zulu for most versions
+          jdk21
           jdk17
-          jdk8           # only if you need very old versions
-          # graalvmPackages.graalvm-ce  # optional for a bit more performance
+          jdk8
+          graalvmPackages.graalvm-ce
         ];
-        # gamemodeSupport = true;  # already default on Linux
      })
-     (import ./git-repos.nix {inherit pkgs;})
-     (import ./sud.nix {inherit pkgs;})
   ];
 
   services.gvfs = {
@@ -313,25 +313,11 @@
   virtualisation.spiceUSBRedirection.enable = true;
 
   fonts = {
-  fontconfig.enable = true;
+    fontconfig.enable = true;
     packages = with pkgs; [
       nerd-fonts.jetbrains-mono
     ];
   };
-
-  virtualisation.containers.enable = true;
-  virtualisation = {
-    podman = {
-      enable = true;
-      dockerCompat = true;
-      defaultNetwork.settings.dns_enabled = true;
-    };
-  };
-
-  boot.blacklistedKernelModules = lib.mkForce [ "nouveau" ];
-  boot.extraModprobeConfig = ''
-    blacklist nouveau
-  '';
 
   system.activationScripts.removeKvmBlacklist.text = ''
     rm -f /etc/modprobe.d/blacklist-kvm.conf
@@ -360,7 +346,6 @@
       CPU_MIN_PERF_ON_BAT = 0;
       CPU_MAX_PERF_ON_BAT = 20;
 
-      #Optional helps save long term battery health
       START_CHARGE_THRESH_BAT0 = 40; # 40 and below it starts to charge
       STOP_CHARGE_THRESH_BAT0 = 80; # 80 and above it stops charging
 
@@ -374,7 +359,7 @@
   services.tailscale.useRoutingFeatures = "client";
   services.tailscale = {
     enable = true;
-    extraUpFlags = [ "--accept-routes=false" ];
+    extraUpFlags = [ "--accept-routes=true" ];
   };
   
   system.stateVersion = "26.11";
@@ -382,25 +367,25 @@
   
     packages = with pkgs; [
       qmk
-      qmk-udev-rules # the only relevant
+      qmk-udev-rules
       qmk_hid
       via
       vial
-    ]; # packages
+    ];
   
-  }; # udev
+  };
 
   systemd.services.numlock-tty = {
-  description = "Enable NumLock on TTYs";
-  wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = pkgs.writeShellScript "numlock-tty" ''
-        for tty in /dev/tty{1..6}; do
-          ${pkgs.kbd}/bin/setleds -D +num < "$tty"
-        done
-      '';
-    };
+    description = "Enable NumLock on TTYs";
+    wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = pkgs.writeShellScript "numlock-tty" ''
+          for tty in /dev/tty{1..6}; do
+            ${pkgs.kbd}/bin/setleds -D +num < "$tty"
+          done
+        '';
+      };
   };
 
   services.syncthing = {
@@ -409,8 +394,6 @@
     dataDir = "/home/lucas/.local/state/syncthing/";
     configDir = "/home/lucas/.config/syncthing";
 
-    # Keep folder/device management declarative; don't remove anything added
-    # via the web UI that isn't listed here.
     overrideDevices = false;
     overrideFolders = false;
 
@@ -419,7 +402,7 @@
         id = "BVK3OXE-FM4EIFK-YGOMTMH-A26Y3WI-ZOQO64V-SOEU7MZ-5AA6IJJ-RW22EQD";
       };
       folders.notes = {
-        id = "rntyx-gcqsv"; # keep the existing folder ID so peers stay in sync
+        id = "rntyx-gcqsv";
         label = "obsidian";
         path = "~/notes";
         devices = [ "android-phone" ];
@@ -427,7 +410,6 @@
     };
   };
   
-    
   sops.templates."smb-dwelling-creds" = {
     content = ''
       username=${config.sops.placeholder."fileshare/username"}
@@ -440,8 +422,6 @@
   };
 
   boot.supportedFilesystems = [ "cifs" ];
-
-
   fileSystems."/mnt/fileshare" = {
     device = "//192.168.0.1/g";
     fsType = "cifs";
